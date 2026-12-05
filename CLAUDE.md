@@ -32,11 +32,11 @@ Fish, the builder, is a second-year EE student working at a Circuits I level (KV
 ## Number rules
 
 1. No bare numbers and no bare ±. Name the statistic and the conditions: "28 mV p-p, 20 MHz BW limit, 12 V / 3 A out, ground-spring probe," not "28 mV ripple."
-2. Hand-calc, Python, LTspice, and measured values never share a column, and one never overwrites another.
-3. Python values come from actually running the script in `calcs/`. LTspice and measured values come from Fish. Never fill a cell with an estimate or a number carried forward from an earlier session; leave it blank and ask.
+2. Hand-calc, Python, LTspice, WEBENCH, and measured values never share a column, and one never overwrites another.
+3. Python values come from actually running the script in `calcs/`. LTspice, WEBENCH, and measured values come from Fish. Never fill a cell with an estimate or a number carried forward from an earlier session; leave it blank and ask.
 4. At every gate, ask Fish for the values the gate needs before calling it passed.
 5. Tag every measurement with a board ID (`r1-u1` = rev 1, unit 1) and a date. Data from a board with a known defect is marked **quarantined**: kept, but excluded from pass/fail.
-6. Keep one consolidated values ledger in `docs/test-log.md`: one row per target ID, with columns for target, hand calc, Python, LTspice, measured, board ID, and status.
+6. Keep one consolidated values ledger in `docs/test-log.md`: one row per target ID, with columns for target, hand calc, Python, LTspice, WEBENCH, measured, board ID, and status.
 
 ## Decisions
 
