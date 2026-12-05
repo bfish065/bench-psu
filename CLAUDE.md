@@ -23,7 +23,7 @@ Fish, the builder, is a second-year EE student working at a Circuits I level (KV
 | `calcs/` | Python scripts behind design.md numbers | each script prints the values it backs |
 | `sim/` | LTspice schematics (`.asc`) | don't commit `.raw`, `.log`, or `.net` outputs |
 | `hardware/` | KiCad projects: `main/` and `practice/` | no backup, lock, or cache files |
-| `media/` | photos and scope captures | name as `YYYY-MM-DD_r1-u1_what.png` |
+| `media/` | photos and scope captures; simulation screenshots in `media/sim/`, notebook pages in `media/hand-calcs/` | bench captures: `YYYY-MM-DD_r1-u1_what.png`; sim and hand-calc images: plain descriptive names (`12V-bode-phase-margin.png`) |
 
 - Update files in place. Never create versioned copies (`scope_v2.md`, `design-final.md`); git is the history.
 - Use standard markdown links, not Obsidian `[[wikilinks]]`, so GitHub renders them.
