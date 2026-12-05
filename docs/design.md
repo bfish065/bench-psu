@@ -133,15 +133,16 @@ See [scope.md](scope.md#phase-2-simulate-nov-22--dec-6). Fish ran every simulati
 
 ### LTspice open-loop buck (teaching model)
 
-Ideal switch (Ron 80 mΩ), MBRS340 Schottky, 15 µH, one 47 µF output cap with 10 mΩ series resistance, VIN 19.5 V, fixed duty, no feedback loop. These runs check the power-stage formulas, not the chip.
+Ideal switch (Ron 80 mΩ), MBRS340 Schottky, 15 µH, one 47 µF output cap with 10 mΩ series resistance, VIN 19.5 V, fixed duty, no feedback loop. These runs check the power-stage formulas, not the chip. Schematic: [sim/buck_open_loop_456k_12V.asc](../sim/buck_open_loop_456k_12V.asc) (saved in its Q14 setup) and [screenshot of the step 2.1 setup](../media/sim/ltspice/open-loop-buck-schematic.png).
 
 | Point | Hand | Python ([ripple_check.py](../calcs/ripple_check.py)) | LTspice |
 |---|---|---|---|
-| 5 V / 2 A (2.5 Ω), 570 kHz, D 0.27834 | | 0.4687 A p-p, 6.873 mV p-p (VOUT 5.104 V) | Vavg 5.1036 V; 0.4664 A p-p; 5.812 mV p-p |
-| 12 V / 3 A, 570 kHz | 0.5549 A p-p; 8.138 mV p-p | | 0.53787 A p-p; 6.6165 mV p-p |
-| 9.75 V / 3 A, 570 kHz | 0.5915 A p-p; 8.675 mV p-p | | 0.5756 A p-p; 5.842 mV p-p |
-| about 10 V / 0.3 A (32.5 Ω), 570 kHz | | | Vavg 10.0009 V; 0.5780 A p-p; 6.971 mV p-p |
-| 12 V / 0.3 A (40 Ω), 456 kHz, Ton 1387.26 ns (Q14) | | | Vavg 12.2530 V; 0.6754 A p-p; minimum inductor current −26.5 mA |
+| 5 V / 2 A (2.5 Ω), 570 kHz, D 0.27834 | | 0.4687 A p-p, 6.873 mV p-p (VOUT 5.104 V) | Vavg 5.1036 V; 0.4664 A p-p; 5.812 mV p-p ([log](../media/sim/ltspice/5V-2A-ripple-results.png)) |
+| 12 V / 3 A, 570 kHz | 0.5549 A p-p; 8.138 mV p-p ([page](../media/hand-calcs/ripple-12V-and-9.75V.jpg)) | | 0.53787 A p-p; 6.6165 mV p-p |
+| 9.75 V / 3 A, 570 kHz | 0.5915 A p-p; 8.675 mV p-p ([page](../media/hand-calcs/ripple-12V-and-9.75V.jpg)) | | 0.5756 A p-p; 5.842 mV p-p |
+| about 10 V / 0.3 A (32.5 Ω), 570 kHz | | | Vavg 10.0009 V; 0.5780 A p-p; 6.971 mV p-p ([log](../media/sim/ltspice/10V-light-load-results.png)) |
+| about 15 V, 570 kHz (load not recorded) | | | Vavg 15.3668 V; 0.3818 A p-p; 4.930 mV p-p ([log](../media/sim/ltspice/15V-results.png)) |
+| 12 V / 0.3 A (40 Ω), 456 kHz, Ton 1387.26 ns (Q14) | | | Vavg 12.2530 V; 0.6754 A p-p; minimum inductor current −26.5 mA ([inductor current](../media/sim/ltspice/12V-light-load-456kHz-inductor-current.png)) |
 
 - The hand ripple-current values ignore the 80 mΩ × 3 A switch drop across the inductor, so they run a little above LTspice.
 - The 12 V / 3 A LTspice ripple voltage is likely inflated by LC ringing in the open-loop model.
@@ -165,7 +166,7 @@ Inputs: FCO 25 kHz; VO 1.5 V; IO 3 A, so RO 0.5 Ω; CO 150 µF effective (from f
 | CZ (Eq. 27) | 687.8 pF | 680 pF, C0G, 50 V (GRM1885C1H681JA01D) |
 | CP (Eq. 28) | 43.47 pF | 47 pF, C0G (GRM1885C1H470JA01D) |
 
-Fish's hand calc matched these values. The datasheet's Eq. 21 prints "α" where it means arctan.
+Fish's hand calc matched these values ([page 1](../media/hand-calcs/compensation-page-1.jpg), [page 2](../media/hand-calcs/compensation-page-2.jpg)). The datasheet's Eq. 21 prints "α" where it means arctan.
 
 First-order estimate of crossover with these fixed parts (FCO × 1.5 V / VOUT, compensation.py): 25 kHz at 1.5 V, 7.50 kHz at 5 V, 3.12 kHz at 12 V, 2.50 kHz at 15 V. WEBENCH's Bode results below land higher at 12 V and 15 V, so read this as the trend only.
 
@@ -183,7 +184,7 @@ TPS54331DDA, VIN 17–21 V design. The 15 V design needed a higher input range, 
 | Rfbt | 1.72 kΩ (1.5 V; 1.502 V nominal), 10.2 kΩ (5 V; about 4.96 V), 27.4 kΩ (12 V; 11.98 V nominal), 34.8 kΩ (15 V; 15.00 V nominal) |
 | Cin, D1, Css | 3 × 4.7 µF; WEBENCH diode, 550 mV; 8.2 nF |
 
-Two runs were discarded because WEBENCH had swapped in its own parts when a new design was created: 12 V with 3 × 22 µF output caps, and 15 V with Rcomp 86.6 kΩ and 3 × 10 µF.
+Screenshots: [5 V schematic](../media/sim/webench/5V-schematic.png), [5 V output caps](../media/sim/webench/5V-output-caps-4x47uF.png), [15 V schematic](../media/sim/webench/15V-schematic.png). Two runs were discarded because WEBENCH had swapped in its own parts when a new design was created: 12 V with 3 × 22 µF output caps, and 15 V with Rcomp 86.6 kΩ and 3 × 10 µF.
 
 ### WEBENCH results (decide the Phase 2 gate)
 
@@ -191,13 +192,13 @@ Load step 0.3 ↔ 2 A. Recovery means back inside ±1 % of the steady value and 
 
 | VOUT | VIN | Steady | Dip after 0.3 → 2 A | Overshoot after 2 → 0.3 A | Recovery into ±1 % | Ringing | Bode | T7 |
 |---|---|---|---|---|---|---|---|---|
-| 1.5 V | 19.5 V | 1.500 V | 75 mV (min 1.425 V); limit 75 mV | 97 mV (max 1.597 V) | about 37 µs after the rise (1.485 V at 0.64843 ms; step edge about 0.611 ms, read from plot) | none | not run | fails on overshoot |
-| 5 V | 19.5 V | 4.958 V | 161 mV (min 4.797 V); limit 248 mV | 161 mV (max 5.119 V) | about 63 µs after the rise (4.909 V at 0.67849 ms; step edge about 0.615 ms, read from plot) | about 2 swings, period about 0.12 ms | not run | passes |
-| 12 V | 19.0–19.5 V | | about 11.32 V min (read from plot); not settled before the step | about 12.22 V max (read from plot) | over 200 µs: still outside ±120 mV about 0.4 ms after the drop (read from plot) | several swings at about 3 kHz | crossover 4.3283 kHz; phase margin 32.033°; gain margin 32.898 dB (phase −180° at 55.462 kHz) | fails on recovery and ringing |
-| 15 V | 19.5 V | | not settled inside WEBENCH's fixed 1.1 ms window | | | slow swings, period about 0.3 ms | crossover 3.8018 kHz; phase margin 30.118° | fails (from the Bode result) |
+| 1.5 V | 19.5 V | 1.500 V | 75 mV (min 1.425 V, [capture](../media/sim/webench/1.5V-load-step-dip.png)); limit 75 mV | 97 mV (max 1.597 V; marker reading, no capture) | about 37 µs after the rise (1.485 V at 0.64843 ms, [capture](../media/sim/webench/1.5V-load-step-recovery-time.png); step edge about 0.611 ms, read from plot) | none | not run | fails on overshoot |
+| 5 V | 19.5 V | 4.958 V ([capture](../media/sim/webench/5V-load-step-steady-voltage.png)) | 161 mV (min 4.797 V); limit 248 mV ([trace](../media/sim/webench/5V-load-step.png)) | 161 mV (max 5.119 V) | about 63 µs after the rise (4.909 V at 0.67849 ms, [capture](../media/sim/webench/5V-load-step-recovery-time.png); step edge about 0.615 ms, read from plot) | about 2 swings, period about 0.12 ms | not run | passes |
+| 12 V | 19.0–19.5 V | | about 11.32 V min (read from plot, [trace](../media/sim/webench/12V-load-step.png)); not settled before the step | about 12.22 V max (read from plot) | over 200 µs: still outside ±120 mV about 0.4 ms after the drop (read from plot) | several swings at about 3 kHz | crossover 4.3283 kHz; phase margin 32.033° ([capture](../media/sim/webench/12V-bode-phase-margin.png)); gain margin 32.898 dB (phase −180° at 55.462 kHz, [capture](../media/sim/webench/12V-bode-gain-margin.png)) | fails on recovery and ringing |
+| 15 V | 19.5 V | | not settled inside WEBENCH's fixed 1.1 ms window | | | slow swings, period about 0.3 ms | crossover 3.8018 kHz; phase margin 30.118° ([capture](../media/sim/webench/15V-bode-phase-margin.png)) | fails (from the Bode result) |
 
-- **Startup (T8), 5 V:** peak 4.986 V, about 0.6 % above the 4.958 V steady value, VIN 19.502 V, 33 Ω load (about 0.15 A, the lightest load WEBENCH allows). True no-load startup is left to the Phase 6 bench.
-- **Ripple (T3), 12 V / 3 A, VIN 19.5 V, steady state:** max 11.964 V, min 11.963 V, so about 1 mV p-p, limited by the plot markers' 1 mV resolution. Python cross-check: 1.128 mV p-p at 12 V and 1.192 mV p-p at 9.75 V (ripple_check.py, 570 kHz, 170 µF effective, 0.8 mΩ). The sim has no probe or bandwidth limit; the Phase 6 measurement decides T3.
+- **Startup (T8), 5 V:** peak 4.986 V, about 0.6 % above the 4.958 V steady value, VIN 19.502 V, 33 Ω load (about 0.15 A, the lightest load WEBENCH allows) ([ramp](../media/sim/webench/5V-startup.png), [peak](../media/sim/webench/5V-startup-peak.png)). True no-load startup is left to the Phase 6 bench.
+- **Ripple (T3), 12 V / 3 A, VIN 19.5 V, steady state:** max 11.964 V, min 11.963 V, so about 1 mV p-p, limited by the plot markers' 1 mV resolution (marker reading, no capture). Python cross-check: 1.128 mV p-p at 12 V and 1.192 mV p-p at 9.75 V (ripple_check.py, 570 kHz, 170 µF effective, 0.8 mΩ). The sim has no probe or bandwidth limit; the Phase 6 measurement decides T3.
 - At 1.5 V the overshoot is larger than the dip because the inductor current can rise at (VIN − VOUT)/L but only fall at VOUT/L (about 1.2 A/µs against 0.1 A/µs with 15 µH), so the extra 1.7 A takes about 17 µs to bleed off into the output caps. Rough hand estimate: L·ΔI² / (2·VOUT·C) ≈ 85 mV with 170 µF.
 - At 12 V and 15 V the loop is stable (no margin near zero) but lightly damped: about 30–32° phase margin, below the usual 45° minimum. This is Q4's predicted cost of designing at the floor.
 - At 12 V and 15 V the load-transient sim starts away from steady state and doesn't settle inside WEBENCH's fixed window, so the Bode plot is the stability evidence there.

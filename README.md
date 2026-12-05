@@ -37,4 +37,4 @@ KiCad (schematic and layout), TI WEBENCH Power Designer (part-specific simulatio
 | [calcs/](calcs/) | Python design scripts |
 | [sim/](sim/) | LTspice schematics |
 | [hardware/](hardware/) | KiCad projects: main board and practice board |
-| [media/](media/) | photos and scope captures |
+| [media/](media/) | photos, scope captures, simulation screenshots, hand-calc pages |
