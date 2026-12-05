@@ -120,3 +120,60 @@ Reschedule Phases 2–6 and the practice board: Phase 2 Nov 22 – Dec 6; practi
 
 - *Why:* Phase 1 passed 2026-11-21, about six weeks after its Oct 11 date, so the Nov 13 board-order deadline had already passed. Schematic and layout move into winter break, and bring-up moves after it.
 - *Rejected:* keeping the old dates (already past).
+
+### D17 · 2026-12-04 · Which simulation decides the Phase 2 gate
+
+TI's model (WEBENCH Power Designer) decides the gate; the LTspice ideal-switch model is for learning the power stage. Answers Q19.
+
+- *Why:* the LTspice model has no minimum on-time, Eco-mode, slope compensation, or real loop, so it can't judge stability. WEBENCH simulates the TPS54331 itself, with Fish's parts entered.
+- *Rejected:* LTspice as the deciding model; PSpice for TI (not needed once WEBENCH covered the runs).
+- *Note:* WEBENCH values get their own column in the ledger, separate from LTspice.
+
+### D18 · 2026-12-04 · Compensation design point and parts
+
+Design the Type II compensation at the 1.5 V floor, 25 kHz crossover, 70° phase margin, with CO 150 µF effective and 2.5 mΩ ESR assumed. Parts: RZ 36.5 kΩ, CZ 680 pF, CP 47 pF (from 36815.54 Ω, 687.8 pF, 43.47 pF; Python, matched by hand). See [design.md](design.md#compensation-q4).
+
+- *Why:* with fixed parts the crossover scales with 1/VOUT, so the floor is the only end where 25 kHz keeps every other setpoint under the datasheet's 25 kHz limit. 70° is the datasheet's worked-example margin and leaves room for drift.
+- *Rejected:* designing at 5 V (puts the 1.5 V crossover near 83 kHz, over the limit); designing at 12 V or 15 V (about 250 kHz at 1.5 V).
+- *Cost:* the loop is slow and lightly damped at 12 V and 15 V (D19).
+
+### D19 · 2026-12-04 · Phase 2 gate passes with two exceptions
+
+The Phase 2 gate passes. T7 is met at 5 V, T3 and T8 are met in simulation, and the loop is stable at every T10 point. Two T10 misses are logged as exceptions rather than fixed now (WEBENCH, see [design.md](design.md#webench-results-decide-the-phase-2-gate)):
+
+1. **1.5 V:** load-drop overshoot 97 mV against T7's 75 mV (5 %); the dip is 75 mV, at the limit.
+2. **12 V and 15 V:** phase margin 32.033° (12 V) and 30.118° (15 V); the load step rings and recovers in more than 200 µs.
+
+Both are fixed together in Phase 3: resize the output capacitors along with Q7, redesign the compensation (Eq. 26 depends on CO), and re-simulate all four T10 points in WEBENCH. Answers Q4. Q23 and the new Q25 carry the work.
+
+- *Why:* the output capacitors must change in Phase 3 anyway (the 16 V parts can't sit at 15 V out, Q7), and the capacitance feeds straight into the compensation equations. Solving both at once means one redesign and one simulation pass instead of two, before finals.
+- *Rejected:* fixing now with about 6 × 47 µF and new compensation (would likely be redone in Phase 3); relaxing T7 or T10 at 1.5 V, 12 V, and 15 V (a target change with no part changes).
+
+### D20 · 2026-12-04 · T9 test points
+
+Add 1.5 V / 3 A and 15 V / 3 A to T9's test points. Answers Q13.
+
+- *Why:* diode loss peaks at the floor (1.3482 W at 1.5 V / 3 A, Python, VD 0.5 V assumed) and IC loss at 15 V (0.9617 W on a 684 kHz chip, hand and Python). Both losses are linear in duty cycle, so their sum also peaks at an end, at 1.5 V / 3 A; no mid-range point is needed.
+- *Rejected:* keeping only 12 V / 3 A and 3.3 V / 3 A, which miss both hottest points.
+
+### D21 · 2026-12-04 · T3 test points
+
+Add 9.75 V / 3 A as a second T3 test point. Answers Q21.
+
+- *Why:* ripple current peaks at VIN/2 = 9.75 V, and the Phase 1 ripple sizing was done there. Testing it costs one more scope capture.
+- *Rejected:* keeping 12 V / 3 A only; widening T3 to every setpoint (more captures for no new worst case).
+
+### D22 · 2026-12-04 · T3 limit stays 50 mV p-p
+
+Keep T3 at < 50 mV p-p. Answers Q22.
+
+- *Why:* simulation puts the switching ripple at about 1 mV p-p (WEBENCH, 12 V / 3 A), but on a 2-layer board the measured ripple is dominated by switching-edge spikes and probe pickup that no simulation shows, which can reach tens of mV. 50 mV p-p is a realistic bench target with headroom for them.
+- *Rejected:* changing the limit.
+
+### D23 · 2026-12-04 · DCM at the 0.3 A load-step points
+
+No change: 0.3 A is at the CCM/DCM boundary at 12 V on the slowest chip, and in CCM at the other T10 points. Answers Q14.
+
+- *Why:* LTspice open loop at 456 kHz, 12 V / 0.3 A: 0.6754 A p-p ripple, minimum inductor current −26.5 mA with no flat zero interval. Hand estimates put 1.5 V, 5 V, and 15 V in CCM; a typical 570 kHz chip is in CCM everywhere. A boundary case changes loop behavior only slightly at the bottom of a 0.3 A step.
+- *Rejected:* none recorded.
+- *Follow-up:* the Phase 6 bench load steps show the real behavior.
