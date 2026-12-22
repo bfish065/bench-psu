@@ -66,7 +66,7 @@ Conditions: 15 µH, 456 kHz min, ESR 10 mΩ **assumed** (high side for ceramics)
 | Ripple current at 12 V | 0.67476 A p-p | 0.6748 A p-p |
 | **T3 ripple at 12 V / 3 A with 4.7 µF** | **46.1 mV p-p** | **46.10 mV p-p** |
 
-T3 is defined at 12 V, but ripple peaks at 9.75 V, so sizing used 9.75 V. Whether T3 should cover the full range is Q21.
+T3 is defined at 12 V, but ripple peaks at 9.75 V, so sizing used 9.75 V. T3 now tests both points ([D21](decisions.md)).
 
 **Load step (Q18).** Estimated with a rule of thumb, not a datasheet equation: dip ≈ ΔI_step / (2π·f_c·C), with ΔI_step 1.7 A (T7's 0.3 → 2 A), f_c 25 kHz (the datasheet's maximum crossover), and an allowed dip of 5 % of VOUT. Second check: datasheet Eq. 12, C_O(min) = 1 / (2π·R_O·f_CO(max)) with R_O = VOUT / 2 A. That's a stability minimum, not a dip estimate.
 
@@ -91,11 +91,12 @@ Typical chip (570 kHz), Rds 80 mΩ typ:
 | 15 V / 3 A | 0.89 W | 0.8941 W | | | |
 | 1.5 V / 3 A (floor) | | | | 1.3846 W | 1.3482 W |
 
-Worst-case chip (684 kHz) for the IC: 0.96 W at 15 V / 3 A (hand; 0.9617 W unrounded), 0.9617 W (Python); 0.8510 W at 12 V / 3 A (Python).
+Worst-case chip (684 kHz) for the IC: 0.96 W at 15 V / 3 A (hand; 0.9617 W unrounded), 0.9617 W (Python); 0.8510 W at 12 V / 3 A (Python). All of these use the typical 80 mΩ switch resistance; the maximum-resistance corner is [below](#q1-package-choice-soic-8-d-vs-powerpad-dda-junction-temperature).
 
 - The IC runs hottest at high VOUT: the switch is closed for a larger share of each cycle, so P_con grows with VOUT/VIN. The diode runs hottest at low VOUT, where the switch is open most of the cycle and the diode carries the current.
 - Ideal D slightly overstates diode loss compared with D with drops, so it's the conservative number.
-- T9 tests 12 V and 3.3 V. Neither is the IC's hottest point (15 V) nor the diode's (the floor). See Q13.
+- T9 originally tested only 12 V and 3.3 V, which are neither the IC's hottest point (15 V) nor the diode's (the floor). Both were added ([D20](decisions.md)).
+- At 1.5 V / 3 A the diode needs about 44.5 °C/W or better to ambient to stay under T9's 85 °C at 25 °C ambient (Python, VD 0.5 V assumed, 1.3482 W, junction treated as case). This feeds Q6.
 
 ### Q1: package choice (SOIC-8 D vs PowerPAD DDA junction temperature)
 
@@ -111,6 +112,15 @@ At 15 V / 3 A, worst-case chip (684 kHz):
 The hand DDA lines used P_tot rounded to 0.96 W; the D lines and Python used 0.9617 W.
 
 Python also covers T9's own points with DDA: case 59.29 °C at 12 V / 3 A (684 kHz) and 43.62 °C at 3.3 V / 3 A (570 kHz).
+
+**Maximum switch resistance.** The datasheet's Table 6.5 lists Rds(on) as 80 mΩ typ and 150 mΩ max (BOOT-PH 6 V, VIN 12 V, over the full junction-temperature range). An earlier note in `dissipation.py` said there was no maximum; that was wrong. With 150 mΩ, 684 kHz, TA 25 °C, DDA (Python only, no hand calc yet):
+
+| Point | IC total | TJ | Case |
+|---|---|---|---|
+| 15 V / 3 A | 1.4463 W | 95.44 °C | 83.29 °C |
+| 12 V / 3 A | 1.2386 W | 85.32 °C | 74.92 °C |
+
+At 15 V / 3 A that leaves about 1.7 °C under T9's limit, on TI's test board and before any heat from the diode. See Q29.
 
 **Result: DDA** ([D12](decisions.md)). D's case is over T9's 85 °C limit, and its junction sits only about 13 °C under the 150 °C maximum at 25 °C ambient.
 
@@ -170,6 +180,16 @@ Fish's hand calc matched these values ([page 1](../media/hand-calcs/compensation
 
 First-order estimate of crossover with these fixed parts (FCO × 1.5 V / VOUT, compensation.py): 25 kHz at 1.5 V, 7.50 kHz at 5 V, 3.12 kHz at 12 V, 2.50 kHz at 15 V. WEBENCH's Bode results below land higher at 12 V and 15 V, so read this as the trend only.
 
+**Trend check for Q25 (Python only, [loop_check.py](../calcs/loop_check.py)).** A first-order loop model with RZ 36.5 kΩ, CP 47 pF, 170 µF effective, 0.8 mΩ, 3 A load. With the D18 parts it lands within 4° of WEBENCH's phase margins at 12 V and 15 V. It leaves out switching delay and slope compensation, so it shows direction, not gate values.
+
+| CZ | Phase margin at 1.5 V | 5 V | 12 V | 15 V |
+|---|---|---|---|---|
+| 680 pF (D18) | 67.3° | 50.9° | 35.8° | 32.4° |
+| 1500 pF | 76.0° | 68.0° | 52.0° | 47.7° |
+| 2200 pF | 78.4° | 74.6° | 60.4° | 56.0° |
+
+In this model a larger CZ raises the margin at every setpoint, including 1.5 V. The expected cost is a slower settling tail against T7's 200 µs. Not yet run in WEBENCH.
+
 ### WEBENCH build
 
 TPS54331DDA, VIN 17–21 V design. The 15 V design needed a higher input range, because WEBENCH won't create 15 V out at 17 V in (Q28). Parts as entered:
@@ -184,7 +204,7 @@ TPS54331DDA, VIN 17–21 V design. The 15 V design needed a higher input range, 
 | Rfbt | 1.72 kΩ (1.5 V; 1.502 V nominal), 10.2 kΩ (5 V; about 4.96 V), 27.4 kΩ (12 V; 11.98 V nominal), 34.8 kΩ (15 V; 15.00 V nominal) |
 | Cin, D1, Css | 3 × 4.7 µF; WEBENCH diode, 550 mV; 8.2 nF |
 
-Screenshots: [5 V schematic](../media/sim/webench/5V-schematic.png), [5 V output caps](../media/sim/webench/5V-output-caps-4x47uF.png), [15 V schematic](../media/sim/webench/15V-schematic.png). Two runs were discarded because WEBENCH had swapped in its own parts when a new design was created: 12 V with 3 × 22 µF output caps, and 15 V with Rcomp 86.6 kΩ and 3 × 10 µF.
+Screenshots: [5 V schematic](../media/sim/webench/5V-schematic.png) (taken before the output caps went from 3 to 4, so it shows Qty 3; the runs below used 4), [5 V output caps](../media/sim/webench/5V-output-caps-4x47uF.png), [15 V schematic](../media/sim/webench/15V-schematic.png). Two runs were discarded because WEBENCH had swapped in its own parts when a new design was created: 12 V with 3 × 22 µF output caps, and 15 V with Rcomp 86.6 kΩ and 3 × 10 µF.
 
 ### WEBENCH results (decide the Phase 2 gate)
 
@@ -194,12 +214,12 @@ Load step 0.3 ↔ 2 A. Recovery means back inside ±1 % of the steady value and 
 |---|---|---|---|---|---|---|---|---|
 | 1.5 V | 19.5 V | 1.500 V | 75 mV (min 1.425 V, [capture](../media/sim/webench/1.5V-load-step-dip.png)); limit 75 mV | 97 mV (max 1.597 V; marker reading, no capture) | about 37 µs after the rise (1.485 V at 0.64843 ms, [capture](../media/sim/webench/1.5V-load-step-recovery-time.png); step edge about 0.611 ms, read from plot) | none | not run | fails on overshoot |
 | 5 V | 19.5 V | 4.958 V ([capture](../media/sim/webench/5V-load-step-steady-voltage.png)) | 161 mV (min 4.797 V); limit 248 mV ([trace](../media/sim/webench/5V-load-step.png)) | 161 mV (max 5.119 V) | about 63 µs after the rise (4.909 V at 0.67849 ms, [capture](../media/sim/webench/5V-load-step-recovery-time.png); step edge about 0.615 ms, read from plot) | about 2 swings, period about 0.12 ms | not run | passes |
-| 12 V | 19.0–19.5 V | | about 11.32 V min (read from plot, [trace](../media/sim/webench/12V-load-step.png)); not settled before the step | about 12.22 V max (read from plot) | over 200 µs: still outside ±120 mV about 0.4 ms after the drop (read from plot) | several swings at about 3 kHz | crossover 4.3283 kHz; phase margin 32.033° ([capture](../media/sim/webench/12V-bode-phase-margin.png)); gain margin 32.898 dB (phase −180° at 55.462 kHz, [capture](../media/sim/webench/12V-bode-gain-margin.png)) | fails on recovery and ringing |
+| 12 V | 19.0–19.5 V | | about 11.32 V min (read from plot, [trace](../media/sim/webench/12V-load-step.png)); not settled before the step | about 12.22 V max (read from plot) | over 200 µs: still outside ±120 mV about 0.4 ms after the drop (read from plot) | several swings at about 3 kHz | crossover 4.3283 kHz; phase margin 32.033° ([capture](../media/sim/webench/12V-bode-phase-margin.png)); gain margin 32.898 dB (phase −180° at 55.462 kHz, [capture](../media/sim/webench/12V-bode-gain-margin.png)) | fails on recovery and ringing; the dip is also about 5.5 % below the 11.98 V nominal (limit 5 %), but the start wasn't settled, so it needs a re-run (Q25) |
 | 15 V | 19.5 V | | not settled inside WEBENCH's fixed 1.1 ms window | | | slow swings, period about 0.3 ms | crossover 3.8018 kHz; phase margin 30.118° ([capture](../media/sim/webench/15V-bode-phase-margin.png)) | fails (from the Bode result) |
 
-- **Startup (T8), 5 V:** peak 4.986 V, about 0.6 % above the 4.958 V steady value, VIN 19.502 V, 33 Ω load (about 0.15 A, the lightest load WEBENCH allows) ([ramp](../media/sim/webench/5V-startup.png), [peak](../media/sim/webench/5V-startup-peak.png)). True no-load startup is left to the Phase 6 bench.
+- **Startup (T8), 5 V:** peak 4.986 V, about 0.6 % above the 4.958 V steady value, VIN 19.502 V, 33 Ω load (about 0.15 A, the lightest load WEBENCH allows) ([peak](../media/sim/webench/5V-startup-peak.png)). The full [ramp](../media/sim/webench/5V-startup.png) is from an earlier run at VIN 19.0 V with a 3 A load, and shows the shape only. True no-load startup is left to the Phase 6 bench.
 - **Ripple (T3), 12 V / 3 A, VIN 19.5 V, steady state:** max 11.964 V, min 11.963 V, so about 1 mV p-p, limited by the plot markers' 1 mV resolution (marker reading, no capture). Python cross-check: 1.128 mV p-p at 12 V and 1.192 mV p-p at 9.75 V (ripple_check.py, 570 kHz, 170 µF effective, 0.8 mΩ). The sim has no probe or bandwidth limit; the Phase 6 measurement decides T3.
-- At 1.5 V the overshoot is larger than the dip because the inductor current can rise at (VIN − VOUT)/L but only fall at VOUT/L (about 1.2 A/µs against 0.1 A/µs with 15 µH), so the extra 1.7 A takes about 17 µs to bleed off into the output caps. Rough hand estimate: L·ΔI² / (2·VOUT·C) ≈ 85 mV with 170 µF.
+- At 1.5 V the overshoot is larger than the dip because the inductor current can rise at (VIN − VOUT)/L but only fall at VOUT/L (about 1.2 A/µs against 0.1 A/µs with 15 µH), so the extra 1.7 A takes about 17 µs to bleed off into the output caps. Rough hand estimate: L·ΔI² / (2·VOUT·C) ≈ 85 mV with 170 µF. WEBENCH's 97 mV is about 14 % higher, so this estimate runs low (Q23).
 - At 12 V and 15 V the loop is stable (no margin near zero) but lightly damped: about 30–32° phase margin, below the usual 45° minimum. This is Q4's predicted cost of designing at the floor.
 - At 12 V and 15 V the load-transient sim starts away from steady state and doesn't settle inside WEBENCH's fixed window, so the Bode plot is the stability evidence there.
 - Recovery at 1.5 V and 5 V was timed after the load rise; the drop side wasn't timed.

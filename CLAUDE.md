@@ -15,7 +15,7 @@ Fish, the builder, is a second-year EE student working at a Circuits I level (KV
 | Path | Holds | Rule |
 |---|---|---|
 | `README.md` | status line, target spec, results, photos | recruiter-facing; no internal notes |
-| `docs/scope.md` | spec (T1–T10), phases, gates, timeline, budget, open questions (Q1–Q11) | targets change only through a logged decision |
+| `docs/scope.md` | spec (T1–T10), phases, gates, timeline, budget, open questions (Q#) | targets change only through a logged decision |
 | `docs/design.md` | hand calcs, Python cross-checks, LTspice results | each key number shows every method side by side |
 | `docs/decisions.md` | one entry per decision | append-only; supersede, never delete |
 | `docs/test-log.md` | values ledger + dated bench-session notes | the only home of measured values |
