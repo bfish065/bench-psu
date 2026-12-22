@@ -47,7 +47,7 @@ for Vout in [V_worst, 12.0]:
 # Second check: datasheet Eq. 12, C_O(min) = 1 / (2 pi R_O f_CO(max)), R_O = VO / IO
 print()
 print(f"Part 2: load step {I_step:.1f} A, f_c {f_c / 1e3:.0f} kHz (rule of thumb)")
-for Vout in [5.0, 1.5, 1.0]:   # 1.5 V = T1 floor (D10); 1.0 V = old floor
+for Vout in [5.0, 1.5, 1.0]:   # 1.5 V = T1 floor (D13); 1.0 V = old floor
     dip = dip_frac * Vout
     C_step = I_step / (2 * pi * f_c * dip)
     R_O = Vout / 2.0                              # at the 2 A end of the step
