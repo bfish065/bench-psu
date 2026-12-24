@@ -32,3 +32,6 @@ venv/
 Thumbs.db
 desktop.ini
 ~$*
+
+# KiCad local history
+.history/
