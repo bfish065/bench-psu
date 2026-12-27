@@ -5,6 +5,7 @@
 	(uuid "c888dd5a-cc72-448a-a53d-fe79a8c09393")
 	(paper "A4")
 	(title_block
+		(title "Adjustable bench power supply")
 		(date "2026-12-25")
 		(rev "1")
 	)
