@@ -309,6 +309,16 @@ The bottom of the knob's range sits slightly under T1's 1.5 V floor. Before choo
 
 At light load the inductor current reaches zero before the next cycle starts (DCM). Python puts that boundary at 0.10 / 0.23 / 0.26 / 0.19 A for 1.5 / 5 / 12 / 15 V (570 kHz, VIN 19 V, 0.5 V diode drop). D23 covered 0.3 A; the light-load run below covers 0.05 A.
 
+### Schematic
+
+KiCad project: [hardware/main/](../hardware/main/). These captures are from drawing it. The KiCad file is the current version.
+
+![Main board schematic](../media/hardware/main/schematic.png)
+
+- Section views: [input](../media/hardware/main/schematic-input.png), [controller](../media/hardware/main/schematic-controller.png), [output and knob](../media/hardware/main/schematic-output-and-knob.png).
+- The first ERC run caught one error: the barrel jack's unused switch pin had no no-connect mark ([first run](../media/hardware/main/erc-first-run.png)). With the mark added, ERC shows 0 errors and 0 warnings ([final run](../media/hardware/main/erc-clean.png)).
+- KiCad has no footprint for the pot, so I drew one from the Bourns drawing ([footprint](../media/hardware/main/pot-custom-footprint.png)).
+
 ## Phase 3 simulation (TINA-TI)
 
 TI's TPS54331 circuits: average model SLVMC20 for the loop, transient model SLIM041 for the load steps. I ran every simulation and read the values off the plot cursors. Time readings round to 10 µs.
@@ -318,9 +328,11 @@ TI's TPS54331 circuits: average model SLVMC20 for the loop, transient model SLIM
 | Case | WEBENCH | TINA-TI |
 |---|---|---|
 | 12 V / 3 A crossover, phase margin ([circuit](../media/sim/tina-ti/average-circuit-12V-phase2-parts.png)) | 4.3283 kHz, 32.033° | 4.33 kHz, 32.09° |
-| 1.5 V load step, dip / bump ([plot](../media/sim/tina-ti/1.5V-load-step-phase2-parts.png)) | 75 / 97 mV | 86.0 / 95.3 mV |
+| 1.5 V load step, dip / bump ([circuit](../media/sim/tina-ti/1.5V-transient-circuit-phase2-parts.png), [plot](../media/sim/tina-ti/1.5V-load-step-phase2-parts.png), [dip](../media/sim/tina-ti/1.5V-load-step-dip-phase2-parts.png), [bump](../media/sim/tina-ti/1.5V-load-step-bump-phase2-parts.png)) | 75 / 97 mV | 86.0 / 95.3 mV |
 
 **Loop, Phase 3 parts, 3 A, VIN 19 V**
+
+The crossover and margin values are cursor readings with no saved capture.
 
 | VOUT | Ceramic capacitance entered (pair) | Crossover, TINA-TI | Phase margin, TINA-TI | First-order model, Python |
 |---|---|---|---|---|
@@ -338,9 +350,9 @@ Dip and bump are measured from the steady value. Recovery is into ±1 % of the s
 | VOUT | Steady, from setpoint | Dip | Bump | Limit (5 %) | Recovery after rise | Recovery after drop | Limit | Result |
 |---|---|---|---|---|---|---|---|---|
 | 1.5 V | −1.65 mV | 51.1 mV | 54.2 mV | 75 mV | about 120 µs | about 100 µs | 200 µs | pass ([plot](../media/sim/tina-ti/1.5V-load-step.png), [dip](../media/sim/tina-ti/1.5V-load-step-dip.png), [bump](../media/sim/tina-ti/1.5V-load-step-bump.png), [rise](../media/sim/tina-ti/1.5V-recovery-after-rise.png), [drop](../media/sim/tina-ti/1.5V-recovery-after-drop.png)) |
-| 5 V | −4.24 mV | 122.0 mV | 122.6 mV | 250 mV | about 150 µs | about 180 µs | 200 µs | pass ([dip](../media/sim/tina-ti/5V-load-step-dip.png), [bump](../media/sim/tina-ti/5V-load-step-bump.png), [rise](../media/sim/tina-ti/5V-recovery-after-rise.png), [drop](../media/sim/tina-ti/5V-recovery-after-drop.png)) |
+| 5 V | −4.24 mV ([capture](../media/sim/tina-ti/5V-steady-voltage.png)) | 122.0 mV | 122.6 mV | 250 mV | about 150 µs | about 180 µs | 200 µs | pass ([dip](../media/sim/tina-ti/5V-load-step-dip.png), [bump](../media/sim/tina-ti/5V-load-step-bump.png), [rise](../media/sim/tina-ti/5V-recovery-after-rise.png), [drop](../media/sim/tina-ti/5V-recovery-after-drop.png)) |
 | 12 V | −16.6 mV | 233.9 mV | 234.9 mV | 600 mV | about 200 µs | about 280 µs | 400 µs | pass ([plot](../media/sim/tina-ti/12V-load-step.png), [dip](../media/sim/tina-ti/12V-load-step-dip.png), [bump](../media/sim/tina-ti/12V-load-step-bump.png), [rise](../media/sim/tina-ti/12V-recovery-after-rise.png), [drop](../media/sim/tina-ti/12V-recovery-after-drop.png)) |
-| 15 V | −5.38 mV | 275.6 mV | 276.4 mV | 750 mV | about 210 µs | about 280 µs | 400 µs | pass ([circuit](../media/sim/tina-ti/15V-transient-circuit.png), [dip](../media/sim/tina-ti/15V-load-step-dip.png), [bump](../media/sim/tina-ti/15V-load-step-bump.png), [rise](../media/sim/tina-ti/15V-recovery-after-rise.png), [drop](../media/sim/tina-ti/15V-recovery-after-drop.png)) |
+| 15 V | −5.38 mV ([capture](../media/sim/tina-ti/15V-steady-voltage.png)) | 275.6 mV | 276.4 mV | 750 mV | about 210 µs | about 280 µs | 400 µs | pass ([circuit](../media/sim/tina-ti/15V-transient-circuit.png), [dip](../media/sim/tina-ti/15V-load-step-dip.png), [bump](../media/sim/tina-ti/15V-load-step-bump.png), [rise](../media/sim/tina-ti/15V-recovery-after-rise.png), [drop](../media/sim/tina-ti/15V-recovery-after-drop.png)) |
 
 - The 400 µs limit at 12 V and 15 V was set after seeing these results ([D33](decisions.md)). Against the original 200 µs, both would miss.
 - None of the runs shows sustained ringing.
@@ -349,7 +361,7 @@ Dip and bump are measured from the steady value. Recovery is into ±1 % of the s
 **Startup and light load, 12 V, 0.05 A, VIN 19 V** ([plot](../media/sim/tina-ti/12V-light-load-startup.png))
 
 - Startup peak 235 mV above 12 V (2.0 %), against T8's 600 mV. Soft start was 1.88 ms here, faster than the real board's 8.80 ms. True no-load startup is left to Phase 6.
-- About 4.5 mV p-p between two cursor readings at 9 and 9.6 ms. This is a rough figure, since the cursor may not have caught the exact peaks.
+- About 4.5 mV p-p between two cursor readings at 9 and 9.6 ms ([high](../media/sim/tina-ti/12V-light-load-ripple-high.png), [low](../media/sim/tina-ti/12V-light-load-ripple-low.png)). This is a rough figure, since the cursor may not have caught the exact peaks.
 - The chip stops switching from about 2.3 to 3.8 ms while the load drains the small startup overshoot. That's normal pulse-skipping.
 
 **Result:** T7, T8, and T10 are met in simulation. The two Phase 2 exceptions (D19) are fixed.

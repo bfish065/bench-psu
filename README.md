@@ -21,6 +21,12 @@ Full plan in [docs/scope.md](docs/scope.md).
 | T9 | Thermal | every part < 85 °C case | 10 min each at 12 V / 3 A, 3.3 V / 3 A, 1.5 V / 3 A, and 15 V / 3 A; room ambient |
 | T10 | Stability across range | T7 criteria met, with recovery ≤ 400 µs at 12 V and 15 V | at the output floor, 5 V, 12 V, 15 V |
 
+## Schematic
+
+![Main board schematic](media/hardware/main/schematic.png)
+
+Captured while drawing; the current version is the KiCad project in [hardware/main/](hardware/main/).
+
 ## Simulated load step
 
 Load step 0.3 ↔ 2 A on the final parts, simulated with TI's TPS54331 model in TINA-TI at VIN 19 V. No hardware measurements yet.
