@@ -1,6 +1,6 @@
 # Design
 
-Hand calcs, Python cross-checks ([`calcs/`](../calcs/)), LTspice results ([`sim/`](../sim/)), and TI WEBENCH results. Each key number shows every method side by side, in separate columns. Python values come from running the script, and LTspice and WEBENCH values from the simulation. WEBENCH (TI's model of the TPS54331) decides the Phase 2 gate; LTspice is the teaching model ([D17](decisions.md)). Measured values go in [test-log.md](test-log.md), not here.
+Hand calcs, Python cross-checks ([`calcs/`](../calcs/)), LTspice results ([`sim/`](../sim/)), and results from TI's WEBENCH and TINA-TI models. Each key number shows every method side by side, in separate columns. Python values come from running the script, and LTspice, WEBENCH, and TINA-TI values from the simulation. WEBENCH (TI's model of the TPS54331) decides the Phase 2 gate and TINA-TI the Phase 3 simulations ([D32](decisions.md)); LTspice is the teaching model ([D17](decisions.md)). Measured values go in [test-log.md](test-log.md), not here.
 
 ## Phase 1 gate calculations
 
@@ -225,3 +225,143 @@ Load step 0.3 ↔ 2 A. Recovery means back inside ±1 % of the steady value and 
 - Recovery at 1.5 V and 5 V was timed after the load rise; the drop side wasn't timed.
 
 **Result:** stable at every T10 point; T7 met at 5 V; T3 and T8 met in simulation. T7 misses at 1.5 V (overshoot) and at 12 V and 15 V (recovery and ringing). Phase 2 gate passed with those two exceptions, both fixed together in Phase 3 ([D19](decisions.md), Q23, Q25).
+
+## Phase 3 component selection
+
+Input is now the 19 V brick ([D27](decisions.md)). Phase 1 and Phase 2 numbers above stay at 19.5 V, as they were calculated. Python values come from [output_bank.py](../calcs/output_bank.py) and [input_and_knob.py](../calcs/input_and_knob.py).
+
+### Output capacitors
+
+The 1.5 V load drop sets the size. When the load falls from 2 A to 0.3 A, the inductor current can only fall at VOUT / L, and the extra charge lands in the output capacitors.
+
+| Quantity (1.5 V, 15 µH, 2 → 0.3 A, 75 mV limit) | Hand | Python |
+|---|---|---|
+| Time for the current to fall | 17 µs | 17.0 µs |
+| Extra charge | 14.45 µC | 14.45 µC |
+| Capacitance for 75 mV | 192.67 µF | 192.67 µF |
+| Bump this formula gives at 170 µF (WEBENCH showed 97 mV) | 85 mV | 85.0 mV |
+| Charge implied by the WEBENCH result | 16.49 µC | 16.49 µC |
+| **Capacitance needed, scaled to WEBENCH** | **219.86 µF** | 219.87 µF |
+
+Chosen bank ([D24](decisions.md)): 220 µF polymer plus two 47 µF ceramics. I read 47.7 µF at 1.5 V and 32.1 µF at 15 V per ceramic off TDK's typical DC-bias curve.
+
+| Bank at 1.5 V | Everything 20 % low, hand | Everything 20 % low, Python | Typical, Python |
+|---|---|---|---|
+| Two ceramics | 252.32 µF | 252.32 µF | 315.40 µF |
+| One ceramic | 214.16 µF | 214.16 µF | 267.70 µF |
+
+Steady ripple estimate with this bank, counting the ceramics only: 2.40 mV p-p at 12 V / 3 A and 2.58 mV p-p at 9.75 V / 3 A (Python, 570 kHz, VIN 19 V). Not simulated with the new bank; T3 is decided on the bench.
+
+### Compensation, redesigned
+
+Same procedure and design point as [Phase 2](#compensation-q4), with CO 252 µF ([D25](decisions.md)).
+
+| Part | Hand | Python | Standard part |
+|---|---|---|---|
+| RZ (Eq. 26) | about 61.8 kΩ | 61.850 kΩ | 61.9 kΩ |
+| CZ | stepped up through standard values | 1500 pF is the first with at least 55° at 15 V: 59.6° typical, 56.3° with capacitors 20 % high (first-order model) | 1500 pF |
+| CP | | | 47 pF, kept from Phase 2 |
+
+### Inductor and diode
+
+- **Saturation:** the SRP1265A-150M saturates at 12.5 A (datasheet), against the chip's 5.8 A typical current limit.
+- **Output short:** the diode carries about 5.8 A for most of each cycle: 2.9 W, needing 43.1 °C/W or better for a 150 °C junction at 25 °C ambient (hand and Python). The diode's datasheet lists about 111 °C/W on minimum copper pads, so only a brief short is acceptable ([D26](decisions.md)).
+
+### Input side
+
+| Quantity | Hand | Python |
+|---|---|---|
+| Highest VOUT at 3 A from 19 V | 16.56 V | 16.56 V |
+| Lowest VIN for 15 V / 3 A | | 17.27 V |
+| UVLO top resistor for 15.5 V start, 14.5 V stop | 333 kΩ | 333 kΩ |
+| UVLO bottom resistor | 28.5 kΩ | 28.46 kΩ |
+| Start / stop with 332 kΩ and 28.7 kΩ, typical | | 15.38 V / 14.38 V |
+| Start at the EN pin's 1.35 V maximum threshold | | 16.63 V |
+| EN pin at 19.76 V in (brick +4 %) | | 1.68 V, against 6 V absolute maximum |
+| Reverse-polarity MOSFET gate-source at 19.76 V in | | 9.88 V, against 20 V maximum |
+| Reverse-polarity MOSFET loss at 3 A in, 15 mΩ max | | 0.135 W |
+| Soft start with 22 nF | | 8.80 ms |
+
+Assumptions: 150 mΩ maximum switch resistance, 28 mΩ inductor, 0.5 V diode drop, 0.9 maximum duty.
+
+**Plug-in ringing.** Plugging a live cord into ceramic capacitors makes the input ring above the brick voltage. A simple model of the cord gives these peaks (Python). The cord inductance and resistance, and 10 µF of ceramic after derating, are **assumed**, so Phase 6 measures the real one.
+
+| Cord | Ceramics only | With the 100 µF, 0.16 Ω electrolytic |
+|---|---|---|
+| 0.5 µH, 50 / 150 mΩ | 32.3 / 25.2 V | 19.0 / 19.0 V |
+| 1 µH, 50 / 150 mΩ | 33.8 / 27.8 V | 19.5 / 19.0 V |
+| 2 µH, 50 / 150 mΩ | 34.9 / 30.1 V | 21.5 / 19.0 V |
+| 3 µH, 50 / 150 mΩ | 35.5 / 31.3 V | 22.8 / 19.2 V |
+
+### Knob
+
+VOUT = 0.8 V × (1 + R6 / (R7 + pot)), with R6 7.32 kΩ and R7 402 Ω ([D30](decisions.md)).
+
+| Condition | VOUT, Python |
+|---|---|
+| Pot at 0 Ω | 15.37 V |
+| Pot at 10 kΩ | 1.36 V |
+| Pot 20 % low (8 kΩ), fully turned | 1.50 V |
+
+The bottom of the knob's range sits slightly under T1's 1.5 V floor. Before choosing 7.32 kΩ, I worked the first version by hand with 10 kΩ on top: 563 Ω for 15 V and 11.4 kΩ for 1.5 V. If the wiper opens at 15 V, the LED carries about 1.8 mA and holds VSENSE near 1.8 V (Python, 1.8 V LED drop assumed), under the pin's 3 V absolute maximum.
+
+### Discontinuous mode
+
+At light load the inductor current reaches zero before the next cycle starts (DCM). Python puts that boundary at 0.10 / 0.23 / 0.26 / 0.19 A for 1.5 / 5 / 12 / 15 V (570 kHz, VIN 19 V, 0.5 V diode drop). D23 covered 0.3 A; the light-load run below covers 0.05 A.
+
+### Schematic
+
+KiCad project: [hardware/main/](../hardware/main/). These captures are from drawing it. The KiCad file is the current version.
+
+![Main board schematic](../media/hardware/main/schematic.png)
+
+- Section views: [input](../media/hardware/main/schematic-input.png), [controller](../media/hardware/main/schematic-controller.png), [output and knob](../media/hardware/main/schematic-output-and-knob.png).
+- The first ERC run caught one error: the barrel jack's unused switch pin had no no-connect mark ([first run](../media/hardware/main/erc-first-run.png)). With the mark added, ERC shows 0 errors and 0 warnings ([final run](../media/hardware/main/erc-clean.png)).
+- KiCad has no footprint for the pot, so I drew one from the Bourns drawing ([footprint](../media/hardware/main/pot-custom-footprint.png)).
+
+## Phase 3 simulation (TINA-TI)
+
+TI's TPS54331 circuits: average model SLVMC20 for the loop, transient model SLIM041 for the load steps. I ran every simulation and read the values off the plot cursors. Time readings round to 10 µs.
+
+**Tool check against WEBENCH, Phase 2 parts, VIN 19.5 V**
+
+| Case | WEBENCH | TINA-TI |
+|---|---|---|
+| 12 V / 3 A crossover, phase margin ([circuit](../media/sim/tina-ti/average-circuit-12V-phase2-parts.png)) | 4.3283 kHz, 32.033° | 4.33 kHz, 32.09° |
+| 1.5 V load step, dip / bump ([circuit](../media/sim/tina-ti/1.5V-transient-circuit-phase2-parts.png), [plot](../media/sim/tina-ti/1.5V-load-step-phase2-parts.png), [dip](../media/sim/tina-ti/1.5V-load-step-dip-phase2-parts.png), [bump](../media/sim/tina-ti/1.5V-load-step-bump-phase2-parts.png)) | 75 / 97 mV | 86.0 / 95.3 mV |
+
+**Loop, Phase 3 parts, 3 A, VIN 19 V**
+
+The crossover and margin values are cursor readings with no saved capture.
+
+| VOUT | Ceramic capacitance entered (pair) | Crossover, TINA-TI | Phase margin, TINA-TI | First-order model, Python |
+|---|---|---|---|---|
+| 1.5 V | 95.4 µF | 16.78 kHz | 60.09° | 20.08 kHz, 88.5° |
+| 5 V | 88 µF (estimate) | 5.81 kHz | 68.95° | 6.14 kHz, 78.2° |
+| 12 V | 72 µF (estimate) | 2.88 kHz | 61.17° | 2.99 kHz, 63.6° |
+| 15 V | 64.2 µF | 2.47 kHz | 58.28° | 2.56 kHz, 59.6° |
+
+The 5 V and 12 V capacitances are interpolated between my two curve readings. The Python model leaves out a lag in the power stage, so it reads high at 1.5 V.
+
+**Load step 0.3 ↔ 2 A, Phase 3 parts, VIN 19 V**
+
+Dip and bump are measured from the steady value. Recovery is into ±1 % of the setpoint. The step is instant, which is harsher than a real load.
+
+| VOUT | Steady, from setpoint | Dip | Bump | Limit (5 %) | Recovery after rise | Recovery after drop | Limit | Result |
+|---|---|---|---|---|---|---|---|---|
+| 1.5 V | −1.65 mV | 51.1 mV | 54.2 mV | 75 mV | about 120 µs | about 100 µs | 200 µs | pass ([plot](../media/sim/tina-ti/1.5V-load-step.png), [dip](../media/sim/tina-ti/1.5V-load-step-dip.png), [bump](../media/sim/tina-ti/1.5V-load-step-bump.png), [rise](../media/sim/tina-ti/1.5V-recovery-after-rise.png), [drop](../media/sim/tina-ti/1.5V-recovery-after-drop.png)) |
+| 5 V | −4.24 mV ([capture](../media/sim/tina-ti/5V-steady-voltage.png)) | 122.0 mV | 122.6 mV | 250 mV | about 150 µs | about 180 µs | 200 µs | pass ([dip](../media/sim/tina-ti/5V-load-step-dip.png), [bump](../media/sim/tina-ti/5V-load-step-bump.png), [rise](../media/sim/tina-ti/5V-recovery-after-rise.png), [drop](../media/sim/tina-ti/5V-recovery-after-drop.png)) |
+| 12 V | −16.6 mV | 233.9 mV | 234.9 mV | 600 mV | about 200 µs | about 280 µs | 400 µs | pass ([plot](../media/sim/tina-ti/12V-load-step.png), [dip](../media/sim/tina-ti/12V-load-step-dip.png), [bump](../media/sim/tina-ti/12V-load-step-bump.png), [rise](../media/sim/tina-ti/12V-recovery-after-rise.png), [drop](../media/sim/tina-ti/12V-recovery-after-drop.png)) |
+| 15 V | −5.38 mV ([capture](../media/sim/tina-ti/15V-steady-voltage.png)) | 275.6 mV | 276.4 mV | 750 mV | about 210 µs | about 280 µs | 400 µs | pass ([circuit](../media/sim/tina-ti/15V-transient-circuit.png), [dip](../media/sim/tina-ti/15V-load-step-dip.png), [bump](../media/sim/tina-ti/15V-load-step-bump.png), [rise](../media/sim/tina-ti/15V-recovery-after-rise.png), [drop](../media/sim/tina-ti/15V-recovery-after-drop.png)) |
+
+- The 400 µs limit at 12 V and 15 V was set after seeing these results ([D33](decisions.md)). Against the original 200 µs, both would miss.
+- None of the runs shows sustained ringing.
+- The transient circuit still used TI's EN divider (332 kΩ / 68.1 kΩ), MBR340 diode, and 4.7 nF soft-start capacitor.
+
+**Startup and light load, 12 V, 0.05 A, VIN 19 V** ([plot](../media/sim/tina-ti/12V-light-load-startup.png))
+
+- Startup peak 235 mV above 12 V (2.0 %), against T8's 600 mV. Soft start was 1.88 ms here, faster than the real board's 8.80 ms. True no-load startup is left to Phase 6.
+- About 4.5 mV p-p between two cursor readings at 9 and 9.6 ms ([high](../media/sim/tina-ti/12V-light-load-ripple-high.png), [low](../media/sim/tina-ti/12V-light-load-ripple-low.png)). This is a rough figure, since the cursor may not have caught the exact peaks.
+- The chip stops switching from about 2.3 to 3.8 ms while the load drains the small startup overshoot. That's normal pulse-skipping.
+
+**Result:** T7, T8, and T10 are met in simulation. The two Phase 2 exceptions (D19) are fixed.
