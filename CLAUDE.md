@@ -6,7 +6,7 @@ The full plan (spec, phases, gates, timeline, open questions) is in @docs/scope.
 
 ## What this project is
 
-A single-channel adjustable bench power supply: a non-synchronous buck converter built around the TI TPS54331 on a custom 2-layer PCB, powered by a 19–20 V laptop brick.
+A single-channel adjustable bench power supply: a non-synchronous buck converter built around the TI TPS54331 on a custom 2-layer PCB, powered by a 19 V laptop-style brick.
 
 Fish, the builder, is a second-year EE student working at a Circuits I level (KVL/KCL, RC/RL transients) who hasn't taken control theory yet. Explain things from that level. Loop compensation follows the datasheet's step-by-step procedure; go deeper into loop theory only if he asks.
 
@@ -19,7 +19,7 @@ Fish, the builder, is a second-year EE student working at a Circuits I level (KV
 | `docs/design.md` | hand calcs, Python cross-checks, LTspice results | each key number shows every method side by side |
 | `docs/decisions.md` | one entry per decision | append-only; supersede, never delete |
 | `docs/test-log.md` | values ledger + dated bench-session notes | the only home of measured values |
-| `docs/bom.csv` | ref, value, manufacturer PN, Digi-Key PN, qty per board, unit price, link | quantities for three builds |
+| `docs/bom.csv` | ref, value, manufacturer PN, Digi-Key PN, qty per board, unit price, link | quantities for two builds (D34) |
 | `calcs/` | Python scripts behind design.md numbers | each script prints the values it backs |
 | `sim/` | LTspice schematics (`.asc`) | don't commit `.raw`, `.log`, or `.net` outputs |
 | `hardware/` | KiCad projects: `main/` and `practice/` | no backup, lock, or cache files |
@@ -32,11 +32,11 @@ Fish, the builder, is a second-year EE student working at a Circuits I level (KV
 ## Number rules
 
 1. No bare numbers and no bare ±. Name the statistic and the conditions: "28 mV p-p, 20 MHz BW limit, 12 V / 3 A out, ground-spring probe," not "28 mV ripple."
-2. Hand-calc, Python, LTspice, WEBENCH, and measured values never share a column, and one never overwrites another.
-3. Python values come from actually running the script in `calcs/`. LTspice, WEBENCH, and measured values come from Fish. Never fill a cell with an estimate or a number carried forward from an earlier session; leave it blank and ask.
+2. Hand-calc, Python, LTspice, WEBENCH, TINA-TI, and measured values never share a column, and one never overwrites another.
+3. Python values come from actually running the script in `calcs/`. LTspice, WEBENCH, TINA-TI, and measured values come from me. Never fill a cell with an estimate or a number carried forward from an earlier session; leave it blank and ask.
 4. At every gate, ask Fish for the values the gate needs before calling it passed.
 5. Tag every measurement with a board ID (`r1-u1` = rev 1, unit 1) and a date. Data from a board with a known defect is marked **quarantined**: kept, but excluded from pass/fail.
-6. Keep one consolidated values ledger in `docs/test-log.md`: one row per target ID, with columns for target, hand calc, Python, LTspice, WEBENCH, measured, board ID, and status.
+6. Keep one consolidated values ledger in `docs/test-log.md`: one row per target ID, with columns for target, hand calc, Python, LTspice, WEBENCH, TINA-TI, measured, board ID, and status.
 
 ## Decisions
 

@@ -1,1 +1,26 @@
-ref,value,manufacturer_pn,digikey_pn,qty_per_board,qty_three_builds,unit_price_usd,link
+ref,value,manufacturer_pn,digikey_pn,qty_per_board,qty_two_builds,unit_price_usd,link
+U1,TPS54331DDA,TPS54331DDAR,296-39419-1-ND,1,2,2.27,https://www.digikey.com/en/products/result?keywords=296-39419-1-ND
+Q1,P-MOSFET 40 V,AO4485,785-1551-1-ND,1,2,1.50,https://www.digikey.com/en/products/result?keywords=785-1551-1-ND
+D1,Schottky 40 V 5 A,MBRS540T3G,MBRS540T3GOSCT-ND,1,2,1.06,https://www.digikey.com/en/products/result?keywords=MBRS540T3GOSCT-ND
+D2,red LED 0805,LTST-C171KRKT,160-1427-1-ND,1,2,0.16,https://www.digikey.com/en/products/result?keywords=160-1427-1-ND
+L1,15 uH,SRP1265A-150M,SRP1265A-150MCT-ND,1,2,1.67,https://www.digikey.com/en/products/result?keywords=SRP1265A-150MCT-ND
+C1,100 uF 35 V,EEE-FK1V101P,PCE3835CT-ND,1,2,1.13,https://www.digikey.com/en/products/result?keywords=PCE3835CT-ND
+C2 C3 C4,4.7 uF 50 V X7R 1206,GRM31CR71H475KA12L,490-6521-1-ND,3,6,0.34,https://www.digikey.com/en/products/result?keywords=490-6521-1-ND
+C5,0.1 uF 100 V X8L 0603,CL10E104KC8VPNC,,1,2,0.32,https://www.digikey.com/en/products/result?keywords=CL10E104KC8VPNC
+C6,22 nF 50 V X7R 0603,C0603C223K5RACTU,399-C0603C223K5RACTUCT-ND,1,2,0.12,https://www.digikey.com/en/products/result?keywords=399-C0603C223K5RACTUCT-ND
+C7,1500 pF 50 V C0G 0603,GRM1885C1H152JA01D,490-1455-1-ND,1,2,0.044,https://www.digikey.com/en/products/result?keywords=490-1455-1-ND
+C8,47 pF 50 V C0G 0603,GRM1885C1H470JA01D,490-1419-1-ND,1,2,0.13,https://www.digikey.com/en/products/result?keywords=490-1419-1-ND
+C9,220 uF 35 V polymer,EEH-ZC1V221P,P124969CT-ND,1,2,1.61,https://www.digikey.com/en/products/result?keywords=P124969CT-ND
+C10 C11,47 uF 25 V X7R 2220,CGA9N3X7R1E476M230KB,445-174773-1-ND,2,4,4.84,https://www.digikey.com/en/products/result?keywords=445-174773-1-ND
+R1 R2,100k 1% 0603,ERJ-3EKF1003V,P100KHCT-ND,2,4,0.039,https://www.digikey.com/en/products/result?keywords=P100KHCT-ND
+R3,332k 1% 0603,RC0603FR-07332KL,311-332KHRCT-ND,1,2,0.028,https://www.digikey.com/en/products/result?keywords=311-332KHRCT-ND
+R4,28.7k 1% 0603,RC0603FR-0728K7L,311-28.7KHRCT-ND,1,2,0.028,https://www.digikey.com/en/products/result?keywords=311-28.7KHRCT-ND
+R5,61.9k 1% 0603,RC0603FR-0761K9L,311-61.9KHRCT-ND,1,2,0.028,https://www.digikey.com/en/products/result?keywords=311-61.9KHRCT-ND
+R6,7.32k 1% 0603,RC0603FR-077K32L,311-7.32KHRCT-ND,1,2,0.028,https://www.digikey.com/en/products/result?keywords=311-7.32KHRCT-ND
+R7,402 1% 0603,RC0603FR-07402RL,311-402HRCT-ND,1,2,0.028,https://www.digikey.com/en/products/result?keywords=311-402HRCT-ND
+RV1,10k reverse-log pot,PDB181-K420K-103C,118-PDB181-K420K-103C-ND,1,2,1.29,https://www.digikey.com/en/products/result?keywords=118-PDB181-K420K-103C-ND
+J1,barrel jack 5.5 x 2.5 mm,PJ-102BH,CP-102BH-ND,1,2,0.88,https://www.digikey.com/en/products/result?keywords=CP-102BH-ND
+J2,screw terminal 2-pos 5.08 mm,1715721,277-1263-ND,1,2,1.16,https://www.digikey.com/en/products/result?keywords=277-1263-ND
+J3,3-pin header (cut from a 40-pin strip),PREC040SAAN-RC,S1012EC-40-ND,1,2,,https://www.digikey.com/en/products/result?keywords=S1012EC-40-ND
+Brick,19 V 90 W adapter,GST90A19-P1M,1866-2156-ND,1 per supply,1,30.80,https://www.digikey.com/en/products/result?keywords=1866-2156-ND
+Wall cord,NEMA 5-15P to C13,312007-01,Q102-ND,1 per supply,1,7.14,https://www.digikey.com/en/products/result?keywords=Q102-ND

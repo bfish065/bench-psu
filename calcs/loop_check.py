@@ -1,7 +1,8 @@
 # First-order loop model: a trend check for Q25, not a gate result (WEBENCH decides, D17).
 # Same small-signal model behind the datasheet procedure (SLVS839H section 8.2.2.7):
 # divider -> error amplifier into RZ + CZ in parallel with CP -> 12 A/V power stage -> COUT || load.
-# It leaves out switching delay, slope compensation and large-signal limits.
+# It leaves out switching delay, slope compensation and large-signal limits, so it reads high above
+# about 5 kHz: with the Phase 3 parts at 1.5 V, TINA-TI gives 60 deg where this model gives 88 (D32).
 from cmath import phase
 from math import pi, degrees
 
