@@ -2986,6 +2986,12 @@
 		(uuid "98362fc8-bcf0-470d-b00c-55f2ed4a34dc")
 	)
 	(junction
+		(at 180.34 86.36)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "a5848faf-d6d0-46a3-bc23-51c4b0c3fa36")
+	)
+	(junction
 		(at 76.2 81.28)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -3075,7 +3081,7 @@
 	)
 	(wire
 		(pts
-			(xy 171.45 81.28) (xy 173.99 81.28)
+			(xy 171.45 81.28) (xy 172.72 81.28)
 		)
 		(stroke
 			(width 0)
@@ -3095,7 +3101,7 @@
 	)
 	(wire
 		(pts
-			(xy 181.61 81.28) (xy 181.61 86.36)
+			(xy 180.34 81.28) (xy 180.34 86.36)
 		)
 		(stroke
 			(width 0)
@@ -3575,6 +3581,16 @@
 	)
 	(wire
 		(pts
+			(xy 180.34 86.36) (xy 181.61 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "901d5928-ae59-4b09-aa33-21562f6e7243")
+	)
+	(wire
+		(pts
 			(xy 242.57 105.41) (xy 242.57 106.68)
 		)
 		(stroke
@@ -3695,7 +3711,7 @@
 	)
 	(wire
 		(pts
-			(xy 171.45 86.36) (xy 181.61 86.36)
+			(xy 171.45 86.36) (xy 180.34 86.36)
 		)
 		(stroke
 			(width 0)
@@ -6787,7 +6803,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 177.8 81.28 90)
+		(at 176.53 81.28 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6798,7 +6814,7 @@
 		(fields_autoplaced yes)
 		(uuid "ec7375f5-8caf-4806-8f81-09d3a04ae4a4")
 		(property "Reference" "C5"
-			(at 177.8 73.66 90)
+			(at 176.53 73.66 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6808,7 +6824,7 @@
 			)
 		)
 		(property "Value" "0.1uF"
-			(at 177.8 76.2 90)
+			(at 176.53 76.2 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6818,7 +6834,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
-			(at 181.61 80.3148 0)
+			(at 180.34 80.3148 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6829,7 +6845,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 177.8 81.28 0)
+			(at 176.53 81.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6840,7 +6856,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 177.8 81.28 0)
+			(at 176.53 81.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
