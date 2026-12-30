@@ -76,7 +76,20 @@
           "width": 0.0
         }
       ],
-      "drc_exclusions": [],
+      "drc_exclusions": [
+        [
+          "silk_edge_clearance|128900000|77600000|1575513e-80a8-4d1a-bc20-4705c74b0855|3777dabf-7b02-4e63-95f9-9344049825e4",
+          "connector at board edge"
+        ],
+        [
+          "silk_edge_clearance|138100000|77600000|1575513e-80a8-4d1a-bc20-4705c74b0855|e78620d3-d9c5-4b26-9e8d-e32a86d517a1",
+          "connector at board edge"
+        ],
+        [
+          "silk_edge_clearance|180429836|118600000|1575513e-80a8-4d1a-bc20-4705c74b0855|6a28a074-369f-4525-8a4d-9ffc4d4461e0",
+          "connector at board edge"
+        ]
+      ],
       "meta": {
         "version": 2
       },
